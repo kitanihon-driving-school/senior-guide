@@ -169,6 +169,59 @@ button:focus-visible {
   }
 }
 
+
+#speech-panel {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 5%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-y: auto;
+}
+
+#speech-panel h2 {
+  font-size: clamp(30px, 3.5vw, 46px);
+  margin: 0 0 20px;
+}
+
+#speech-text {
+  width: 100%;
+  max-width: 1200px;
+  min-height: 180px;
+  max-height: 45vh;
+  overflow-y: auto;
+  background: white;
+  border: 3px solid #247a4b;
+  border-radius: 18px;
+  padding: 24px;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.7;
+  font-weight: bold;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+#speech-controls {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+#speech-status {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+#speech-back {
+  margin-top: 12px;
+  background: #526b5a;
+}
+
 </style>
 </head>
 
@@ -185,7 +238,23 @@ button:focus-visible {
   <button id="prev">前の案内</button>
   <button id="home">最初に戻る</button>
   <button id="next">次の案内</button>
+  <button id="speech-mode">会話サポート</button>
 </nav>
+
+
+<section id="speech-panel">
+  <h2>職員の説明を文字で表示</h2>
+  <div id="speech-text">ここに職員の話した内容が表示されます。</div>
+  <div id="speech-controls">
+    <button id="speech-start">音声認識を開始</button>
+    <button id="speech-stop" disabled>停止</button>
+    <button id="speech-clear">文字を消去</button>
+  </div>
+  <p id="speech-status">まだ開始していません</p>
+  
+<button id="speech-back">案内画面に戻る</button>
+
+</section>
 
 <script>
 const pages = [
@@ -244,6 +313,105 @@ document.getElementById("page").addEventListener("touchend", e => {
   if(diff > 0 && current > 0)current--;
   showPage();
 },{passive:true});
+
+
+// 音声文字変換機能
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+let finalTranscript = "";
+
+const speechPanel = document.getElementById("speech-panel");
+const speechText = document.getElementById("speech-text");
+const speechStatus = document.getElementById("speech-status");
+const speechStart = document.getElementById("speech-start");
+const speechStop = document.getElementById("speech-stop");
+
+document.getElementById("speech-mode").onclick = () => {
+  document.getElementById("page").style.display = "none";
+  document.querySelector("nav").style.display = "none";
+  speechPanel.style.display = "flex";
+};
+
+document.getElementById("speech-back").onclick = () => {
+  if (recognition) recognition.stop();
+  speechPanel.style.display = "none";
+  document.getElementById("page").style.display = "flex";
+  document.querySelector("nav").style.display = "flex";
+  showPage();
+};
+
+speechStart.onclick = () => {
+  if (!SpeechRecognition) {
+    speechStatus.textContent =
+      "このブラウザでは音声認識を利用できません。";
+    return;
+  }
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "ja-JP";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    speechStatus.textContent = "音声を聞き取っています";
+    speechStart.disabled = true;
+    speechStop.disabled = false;
+  };
+
+  recognition.onresult = (event) => {
+    let interimTranscript = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+        finalTranscript += text + "\n";
+      } else {
+        interimTranscript += text;
+      }
+    }
+
+    speechText.textContent =
+      finalTranscript + interimTranscript;
+
+    speechText.scrollTop = speechText.scrollHeight;
+  };
+
+  recognition.onerror = (event) => {
+    speechStatus.textContent =
+      "音声認識エラー：" + event.error;
+  };
+
+  recognition.onend = () => {
+    speechStatus.textContent = "音声認識を停止しました";
+    speechStart.disabled = false;
+    speechStop.disabled = true;
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    speechStatus.textContent =
+      "音声認識を開始できませんでした。もう一度お試しください。";
+    speechStart.disabled = false;
+    speechStop.disabled = true;
+  }
+};
+
+speechStop.onclick = () => {
+  if (recognition) recognition.stop();
+};
+
+document.getElementById("speech-clear").onclick = () => {
+  finalTranscript = "";
+  speechText.textContent = "";
+};
 
 showPage();
 </script>
