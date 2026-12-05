@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#247a4b">
+<title>北日本自動車学校 受付案内</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Yu Gothic",Meiryo,sans-serif;
+  background:#f1f6f2;
+  color:#183b29;
+}
+header{
+  background:#247a4b;
+  color:white;
+  text-align:center;
+  padding:18px 10px;
+  font-size:clamp(20px,3vw,30px);
+  font-weight:bold;
+}
+main{
+  min-height:65vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:24px;
+  text-align:center;
+}
+#number{font-size:20px;color:#52745f;margin-bottom:24px}
+#heading{font-size:clamp(30px,5vw,52px);margin:0 0 30px}
+#message{
+  font-size:clamp(25px,4vw,40px);
+  line-height:1.8;
+  white-space:pre-line;
+}
+nav{
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  padding:20px;
+  flex-wrap:wrap;
+}
+button{
+  border:0;
+  border-radius:16px;
+  padding:18px 30px;
+  font-size:24px;
+  font-weight:bold;
+  background:#247a4b;
+  color:white;
+  min-width:140px;
+}
+button:disabled{background:#aab8ae}
+#home{background:#526b5a}
+</style>
+</head>
+<body>
+<header>北日本自動車学校　受付案内</header>
+
+<main id="page">
+  <div id="number"></div>
+  <h1 id="heading"></h1>
+  <div id="message"></div>
+</main>
+
+<nav>
+  <button id="prev">前の案内</button>
+  <button id="home">最初に戻る</button>
+  <button id="next">次の案内</button>
+</nav>
+
+<script>
+const pages = [
+  ["ご来校ありがとうございます",
+   "本日はお越しいただき、ありがとうございます。\nご不明なことがありましたら、遠慮なくお尋ねください。"],
+  ["受付のご案内",
+   "これから受付を行います。\n職員が順番にご案内いたします。"],
+  ["必要書類の確認",
+   "必要な書類を確認いたします。\nお手元の書類をご用意ください。"],
+  ["料金のご案内",
+   "料金についてご説明いたします。\nご不明な点は、その場でお尋ねください。"],
+  ["手続きの流れ",
+   "これから必要な手続きを順番にご説明します。\n一つずつ進めていきましょう。"],
+  ["待合場所のご案内",
+   "お待ちいただく場合は、職員が待合場所をご案内します。"],
+  ["ご質問はありますか？",
+   "分からないことや心配なことはありませんか？\n何でもお尋ねください。"],
+  ["本日はありがとうございました",
+   "本日のご案内は以上です。\nお気をつけてお帰りください。"]
+];
+
+let current = 0;
+
+function showPage(){
+  document.getElementById("number").textContent =
+    `ご案内 ${current+1} / ${pages.length}`;
+  document.getElementById("heading").textContent = pages[current][0];
+  document.getElementById("message").textContent = pages[current][1];
+  document.getElementById("prev").disabled = current === 0;
+  document.getElementById("next").disabled = current === pages.length-1;
+}
+
+document.getElementById("prev").onclick = () => {
+  if(current > 0){current--;showPage();}
+};
+document.getElementById("next").onclick = () => {
+  if(current < pages.length-1){current++;showPage();}
+};
+document.getElementById("home").onclick = () => {
+  current = 0;showPage();
+};
+
+let startX = 0;
+document.getElementById("page").addEventListener("touchstart", e => {
+  startX = e.changedTouches[0].screenX;
+},{passive:true});
+document.getElementById("page").addEventListener("touchend", e => {
+  const diff = e.changedTouches[0].screenX - startX;
+  if(Math.abs(diff) < 70)return;
+  if(diff < 0 && current < pages.length-1)current++;
+  if(diff > 0 && current > 0)current--;
+  showPage();
+},{passive:true});
+
+showPage();
+</script>
+</body>
+</html>
