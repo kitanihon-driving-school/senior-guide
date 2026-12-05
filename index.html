@@ -364,6 +364,7 @@ function showPage(){
 
     document.getElementById("prev").style.display = "none";
     document.getElementById("next").style.display = "none";
+    document.getElementById("home").style.display = "none";
     return;
   }
 
@@ -372,6 +373,7 @@ function showPage(){
 
   document.getElementById("prev").style.display = "";
   document.getElementById("next").style.display = "";
+  document.getElementById("home").style.display = "";
 
   feeButtons.style.display = current === 2 ? "flex" : "none";
   feeButtons.innerHTML = "";
