@@ -343,6 +343,7 @@ document.getElementById("speech-back").onclick = () => {
 };
 
 speechStart.onclick = () => {
+ manuallyStopped = false;
   if (!SpeechRecognition) {
     speechStatus.textContent =
       "このブラウザでは音声認識を利用できません。";
@@ -389,10 +390,13 @@ speechStart.onclick = () => {
   };
 
   recognition.onend = () => {
-    speechStatus.textContent = "音声認識を停止しました";
-    speechStart.disabled = false;
-    speechStop.disabled = true;
-  };
+  speechStatus.textContent = manuallyStopped
+    ? "停止しました"
+    : "音声認識が終了しました";
+
+  speechStart.disabled = false;
+  speechStop.disabled = true;
+};
 
   try {
     recognition.start();
@@ -404,8 +408,16 @@ speechStart.onclick = () => {
   }
 };
 
+let manuallyStopped = false;
+
 speechStop.onclick = () => {
-  if (recognition) recognition.stop();
+  manuallyStopped = true;
+
+  if (recognition) {
+    recognition.abort();
+  }
+
+  speechStatus.textContent = "停止しています...";
 };
 
 document.getElementById("speech-clear").onclick = () => {
