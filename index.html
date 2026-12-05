@@ -222,6 +222,42 @@ button:focus-visible {
   background: #526b5a;
 }
 
+#fee-buttons {
+  display: none;
+  width: 100%;
+  max-width: 1000px;
+  margin: 24px auto 0;
+  gap: 16px;
+  flex-direction: column;
+}
+
+.fee-button {
+  width: 100%;
+  min-height: 90px;
+  padding: 18px;
+  border: none;
+  border-radius: 16px;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: bold;
+  color: #222;
+  cursor: pointer;
+}
+
+.fee-a {
+  background: #dcecff;
+  border: 3px solid #2878d0;
+}
+
+.fee-b {
+  background: #fff2b8;
+  border: 3px solid #d6a500;
+}
+
+.fee-c {
+  background: #f9dce8;
+  border: 3px solid #d94b85;
+}
+
 </style>
 </head>
 
@@ -232,6 +268,7 @@ button:focus-visible {
   <div id="number"></div>
   <h1 id="heading"></h1>
   <div id="message"></div>
+  <div id="fee-buttons"></div>
 </main>
 
 <nav>
@@ -261,7 +298,7 @@ const pages = [
   ["ご来校ありがとうございます",
    "本日はお越しいただき、ありがとうございます。\n高齢者講習の案内ハガキをお預かりいたします。"],
   ["運転免許証",
-   "をお預かりいたします。\n書類作成のためコピーを取らせていただきます。\n講習開始時にお返しいたします。しばらくお預かりいたします。"],
+   "をお預かりいたします。\n書類作成のためコピーを取らせていただきます。\n講習開始時にお返しいたします。\nしばらくお預かりいたします。"],
   ["料金のご案内",
    "料金についてご説明いたします。\nご不明な点は、その場でお尋ねください。"],
   ["必要書類の確認",
@@ -278,11 +315,67 @@ const pages = [
 
 let current = 0;
 
+let feeDetail = -1;
+
+const feeTitles = [
+  "ア　高齢者講習のお知らせ",
+  "イ　認知機能検査・高齢者講習のお知らせ",
+  "ウ　運転技能検査・認知機能検査・高齢者講習のお知らせ"
+];
+
+const feeDetails = [
+  "料金：金額は後ほど入力します。",
+  "料金：金額は後ほど入力します。",
+  "料金：金額は後ほど入力します。"
+];
+  
 function showPage(){
+  const feeButtons = document.getElementById("fee-buttons");
+
   document.getElementById("number").textContent =
     `ご案内 ${current+1} / ${pages.length}`;
+
+  if(feeDetail >= 0){
+    document.getElementById("number").textContent = "料金のご案内";
+    document.getElementById("heading").textContent = feeTitles[feeDetail];
+    document.getElementById("message").textContent = feeDetails[feeDetail];
+
+    feeButtons.style.display = "flex";
+    feeButtons.innerHTML =
+      '<button class="fee-button" id="fee-back">料金案内に戻る</button>';
+
+    document.getElementById("fee-back").onclick = () => {
+      feeDetail = -1;
+      showPage();
+    };
+
+    document.getElementById("prev").style.display = "none";
+    document.getElementById("next").style.display = "none";
+    return;
+  }
+
   document.getElementById("heading").textContent = pages[current][0];
   document.getElementById("message").textContent = pages[current][1];
+
+  document.getElementById("prev").style.display = "";
+  document.getElementById("next").style.display = "";
+
+  feeButtons.style.display = current === 2 ? "flex" : "none";
+  feeButtons.innerHTML = "";
+
+  if(current === 2){
+    feeTitles.forEach((title, i) => {
+      const button = document.createElement("button");
+      button.className = "fee-button " + ["fee-a", "fee-b", "fee-c"][i];
+      button.textContent = title;
+      button.onclick = () => {
+        feeDetail = i;
+        showPage();
+      };
+      feeButtons.appendChild(button);
+    });
+  }
+
   document.getElementById("prev").disabled = current === 0;
   document.getElementById("next").disabled = current === pages.length-1;
 }
@@ -297,6 +390,7 @@ document.getElementById("next").onclick = () => {
 
 document.getElementById("home").onclick = () => {
   current = 0;
+  feeDetail = -1;
   showPage();
 };
 
