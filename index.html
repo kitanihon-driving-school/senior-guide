@@ -379,6 +379,7 @@ function showPage(){
     `ご案内 ${current+1} / ${pages.length}`;
 
   if(feeDetail >= 0){
+    document.getElementById("page").classList.add("fee-detail");
     document.getElementById("number").textContent = "料金のご案内";
     document.getElementById("heading").textContent = feeTitles[feeDetail];
     document.getElementById("message").textContent = feeDetails[feeDetail];
