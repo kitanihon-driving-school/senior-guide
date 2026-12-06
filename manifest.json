@@ -1,0 +1,11 @@
+{
+  "name": "北日本自動車学校 高齢者講習受付案内",
+  "short_name": "高齢者講習案内",
+  "description": "北日本自動車学校の高齢者講習受付案内アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f3f6f3",
+  "theme_color": "#174d32"
+}
