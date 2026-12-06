@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#174d32">
+<link rel="manifest" href="./manifest.json">
 <title>北日本自動車学校 受付案内</title>
 
 <style>
@@ -567,6 +568,13 @@ document.getElementById("speech-clear").onclick = () => {
 };
 
 showPage();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
 </script>
 </body>
 </html>
