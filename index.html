@@ -396,6 +396,8 @@ function showPage(){
     document.getElementById("home").style.display = "none";
     return;
   }
+  
+  document.getElementById("page").classList.remove("fee-detail");
 
   document.getElementById("heading").textContent = pages[current][0];
   document.getElementById("message").textContent = pages[current][1];
